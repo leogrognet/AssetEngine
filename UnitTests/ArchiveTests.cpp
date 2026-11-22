@@ -304,3 +304,28 @@ TEST(ArchiveTest, AcceptOlderVersion)
     EXPECT_FLOAT_EQ(loadedPlayer.mana, 30.0f);
     EXPECT_FLOAT_EQ(loadedPlayer.level, 1.0f);
 }
+
+TEST(ArchiveTest, RejectUnsupportedVersion)
+{
+    TempFile file("test_version_unsupported.bin");
+    Player player;
+    player.health = 60;
+    player.mana = 20;
+    player.level = 2;
+
+    std::vector<std::byte> playerBuffer = WritePlayerV1(player);
+
+    ArchiveWriter writer;
+    writer.AddAsset(1, 1, playerBuffer);
+    writer.Save(file.Str(), VERSION + 1);
+
+    ArchiveReader reader;
+    EXPECT_THROW(reader.Load(file.Str()), std::runtime_error);
+}
+
+TEST(ArchiveTest, WriteFails_On_Invalid_Path)
+{
+    ArchiveWriter writer;
+    writer.AddAsset(1, AssetType::Mesh, std::vector<std::byte>{ std::byte{0x01} });
+    EXPECT_THROW(writer.Save("/nonexistent/path/file.aset"), std::runtime_error);
+}
