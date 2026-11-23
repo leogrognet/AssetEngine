@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include "BinaryWriter.h"
 #include "BinaryReader.h"
+#include "InventoryAdapter.h"
 
 namespace
 {
@@ -140,4 +141,14 @@ TEST(BinaryIOTest, RejectsCorruptedBoolAndTruncatedString)
     truncatedStr.WriteInt<uint8_t>('A');
     BinaryReader rStr(truncatedStr.GetBuffer());
     EXPECT_THROW((void)rStr.ReadString(), std::runtime_error);
+}
+
+TEST(BinaryIOTest, InventoryRoundTrip)
+{
+    const Inventory original{ "Sac de quetes", { "Epee", "Potion", "Cle" } };
+    const auto bytes = WriteInventory(original);
+    BinaryReader r(bytes);
+    const Inventory loaded = ReadInventory(r);
+    EXPECT_EQ(loaded.name, original.name);
+    EXPECT_EQ(loaded.items, original.items);
 }

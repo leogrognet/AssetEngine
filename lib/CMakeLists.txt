@@ -13,7 +13,9 @@
         CRC32.h
         CRC32.cpp
         PlayerAdapter.cpp
-        PlayerAdapter.h)
+        PlayerAdapter.h
+        InventoryAdapter.cpp
+        InventoryAdapter.h)
 
 target_include_directories(AssetEngine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(AssetEngine PUBLIC cxx_std_20)
